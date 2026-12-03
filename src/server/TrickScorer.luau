@@ -54,8 +54,11 @@ function TrickScorer.score(landing: Landing): Scored
 		points += cfg.BigAirBonus
 	end
 
+	if #tricks == 0 and landing.airtime < cfg.MinScoringAirtime then
+		return { tricks = tricks, points = 0 } -- just a bump
+	end
 	points += math.floor(landing.airtime * cfg.AirtimePointsPerSecond)
-	return { tricks = tricks, points = points }
+	return { tricks = tricks, points = math.min(points, Config.Sanity.MaxPointsPerLanding) }
 end
 
 return TrickScorer

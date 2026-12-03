@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-12-03 (session 9)
+
+**Done**
+- **Milestone 9: score sanity checks** (plus two detection fixes).
+  - **Fix:** the ground check now casts along the kart's own down as well as world down. Before, driving the loop or a half-pipe wall counted as airborne and would have given free backflips.
+  - **Fix:** a landing is clean when the kart's up matches the *surface normal* it landed on, so coming down onto a half-pipe wall no longer counts as a crash.
+  - Every flight is checked against physics using `Config.Sanity`. A flight that fails a check earns nothing, resets the combo and logs a server warning. The checks are:
+    - upward speed that gravity can't explain (fly or hover hacks)
+    - speed above 350 studs/s
+    - teleports, measured as movement per frame
+    - more than 8 s of airtime
+    - more full turns than `MaxSpinRate × airtime` allows
+  - Points per landing are capped at 20,000 before the multiplier.
+  - Trick-less hops under 0.5 s now score nothing and don't touch the combo, so driving over bumps can't be farmed.
+
+**Next**
+- Milestone 10: global leaderboards.
+
+**Manual Studio steps**
+- Drive the loop and the half-pipe and check that no fake "Backflip" popups appear.
+- Normal jumps should still score. If real jumps get flagged (watch for `[StuntDetector] ... ignored` warnings in Output), loosen the matching `Config.Sanity` value.
+
 ## 2026-12-03 (session 8)
 
 **Done**

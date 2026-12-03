@@ -34,6 +34,11 @@ local function onLanded(result: StuntDetector.StuntResult)
 	local combo = combos[player] or { chain = 0, lastLanding = -math.huge }
 	combos[player] = combo
 
+	if result.flagged then
+		combo.chain = 0 -- failed a physics check: no points, combo lost
+		return
+	end
+
 	if not result.clean then
 		combo.chain = 0
 		stuntEvent:FireClient(player, {
@@ -46,6 +51,11 @@ local function onLanded(result: StuntDetector.StuntResult)
 		return
 	end
 
+	local scored = TrickScorer.score(result)
+	if scored.points <= 0 then
+		return -- a small bump: no popup, combo untouched
+	end
+
 	local takeoff = now - result.airtime
 	if takeoff - combo.lastLanding <= Config.Scoring.ComboWindow then
 		combo.chain += 1
@@ -54,7 +64,6 @@ local function onLanded(result: StuntDetector.StuntResult)
 	end
 	combo.lastLanding = now
 
-	local scored = TrickScorer.score(result)
 	local multiplier = math.min(combo.chain, Config.Scoring.MaxMultiplier)
 	local points = scored.points * multiplier
 	local total = PlayerData.addPoints(player, points) or PlayerData.getScore(player)

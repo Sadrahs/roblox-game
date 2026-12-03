@@ -83,8 +83,18 @@ Config.Stunts = {
 	GroundCheckDistance = 3.2, -- studs below chassis center that count as ground
 	MinAirtime = 0.25, -- seconds off the ground before a jump counts
 	RotationTolerance = 40, -- degrees short of 360 that still count as a full turn
-	CleanLandingUpDot = 0.6, -- chassis UpVector.Y needed for a clean landing
+	CleanLandingUpDot = 0.6, -- dot(kart up, surface normal) needed for a clean landing
 	Debug = true, -- print each landing to the server output
+}
+
+-- Physics limits a real flight can't break. Breaking one voids the flight.
+Config.Sanity = {
+	MaxAirtime = 8, -- seconds
+	MaxUnexplainedLift = 45, -- studs/s of upward speed beyond what gravity allows
+	MaxSpeed = 350, -- studs/s
+	MaxDisplacementRate = 600, -- studs/s between two frames (teleports)
+	MaxSpinRate = 14, -- rad/s average allowed when counting full turns
+	MaxPointsPerLanding = 20000, -- before the combo multiplier
 }
 
 Config.Scoring = {
@@ -94,6 +104,7 @@ Config.Scoring = {
 	AirtimePointsPerSecond = 100,
 	BigAirTime = 2, -- seconds of airtime for the Big Air bonus
 	BigAirBonus = 250,
+	MinScoringAirtime = 0.5, -- trick-less hops shorter than this score nothing
 	ComboWindow = 3, -- seconds after a clean landing to take off again and keep the combo
 	MaxMultiplier = 5,
 }
