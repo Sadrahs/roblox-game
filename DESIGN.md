@@ -44,6 +44,37 @@ Drive → launch off a ramp → do tricks in the air (flips, spins, airtime) →
 - Global leaderboard board in the park.
 - Timed "Stunt Run" mode and daily challenges.
 
+## Making it great: retention and money (research, Dec 2026)
+
+**Retention**
+- Typical Roblox games keep about 10% of players to the next day and about 1.6% to day 7. The top 1% keep about 22% and 9%.
+  - https://gamedevreports.substack.com/p/gameanalytics-key-roblox-and-roblox
+  - https://create.roblox.com/docs/en-us/production/analytics/retention
+- Daily rewards help most when they're tied to *playing*, not just logging in. Social play and goals worth showing off are stronger hooks than streaks alone.
+  - https://devforum.roblox.com/t/do-daily-rewards-actually-keep-players-retention/3556728
+  - https://rowatcher.com/news/reward-schedules-in-roblox-why-daily-login-bonuses-backfire
+  - https://create.roblox.com/docs/resources/feature-packages/engagement-rewards
+- So our plan: daily *gameplay* challenges, a small login streak, leaderboards, a timed Stunt Run mode to chase personal bests, and trick callouts that other players can see.
+
+**Monetization**
+- Pair game passes (permanent perks) with developer products (consumables).
+- Never sell power over other players, and keep the whole game free to play. Sell cosmetics and convenience instead.
+- Passes priced around 99–199 Robux do well. Coin packs work best in 3–4 sizes; the middle size sells most.
+  - https://medium.com/@andy.a.g/the-complete-guide-to-monetizing-a-roblox-game-in-2026-c5e915a7c778
+  - https://rowatcher.com/news/roblox-monetization-strategies-that-actually-work-in-2026
+  - https://www.obby.fun/blog/roblox-monetization-guide
+  - https://robloxbay.com/blog/roblox-game-monetization-guide
+- Our store:
+  - **2x Coins** pass (convenience)
+  - **VIP** pass (exclusive neon paints and a chat tag; cosmetic only)
+  - **coin packs** (developer products)
+- Upgrades stay buyable with coins earned by playing.
+- Purchases are handled safely: each purchase ID is recorded in the player's saved data before Roblox is told it's done, so retries never grant twice.
+  - https://create.roblox.com/docs/en-us/cloud-services/data-stores/player-data-purchasing
+  - https://devforum.roblox.com/t/why-save-the-history-of-purchased-developer-products/731829
+
+**Fair play.** The driver's client simulates their own kart, so scores need server-side sanity checks before leaderboards mean anything.
+
 ## Milestones
 
 1. Drivable kart and a test park with a ramp; respawn the kart with R / ButtonY / a mobile button.
@@ -53,8 +84,13 @@ Drive → launch off a ramp → do tricks in the air (flips, spins, airtime) →
 5. Park expansion: kickers, a half-pipe, a loop and boost pads (all built in code).
 6. Air control: pitch and roll input while airborne (server-limited torque).
 7. Upgrade shop: buy speed, torque and air-control levels with coins, validated on the server.
-8. Kart paint: unlockable colors, saved per player.
-9. Global leaderboard board (OrderedDataStore).
-10. Timed Stunt Run mode: a 60-second run with a result screen and personal bests.
-11. Daily challenges (for example "land 3 backflips") with coin rewards.
-12. Polish: built-in sounds, particles on landing and boost, camera shake.
+8. Kart paint: colors bought with coins, saved per player; shop gets tabs.
+9. Score sanity checks: cap airtime, rotations and points per landing to what physics allows.
+10. Global leaderboards (OrderedDataStore): lifetime score and best Stunt Run.
+11. Timed Stunt Run mode: a 60-second run with a result screen and personal bests.
+12. Daily challenges (for example "land 3 backflips") with coin rewards.
+13. Juice and social: built-in sounds, particles on landing and boost, an FOV kick, and trick callouts above karts that everyone sees.
+14. Robux store: 2x Coins and VIP passes, coin packs, and safe receipt handling.
+15. Daily login streak reward.
+16. First-time player hints (tutorial).
+17. Launch prep (Sadra, in Studio): game icon, thumbnails, description, and creating the pass and product IDs.
