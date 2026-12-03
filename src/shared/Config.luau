@@ -32,6 +32,14 @@ Config.Kart = {
 	SteerServoTorque = 20000,
 }
 
+Config.Stunts = {
+	GroundCheckDistance = 3.2, -- studs below chassis center that count as ground
+	MinAirtime = 0.25, -- seconds off the ground before a jump counts
+	RotationTolerance = 40, -- degrees short of 360 that still count as a full turn
+	CleanLandingUpDot = 0.6, -- chassis UpVector.Y needed for a clean landing
+	Debug = true, -- print each landing to the server output
+}
+
 Config.Remotes = {
 	KartRequestCooldown = 3, -- seconds between RequestKart calls per player
 }

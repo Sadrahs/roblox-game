@@ -10,7 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local KartBuilder = require(script.Parent.KartBuilder)
 local Remotes = require(script.Parent.Remotes)
 
-type Kart = KartBuilder.Kart
+export type Kart = KartBuilder.Kart
 
 local KartService = {}
 
@@ -43,6 +43,11 @@ local function spawnCFrame(slot: number): CFrame
 	-- Alternate slots left/right of the origin: 1 -> 0, 2 -> +1, 3 -> -1, ...
 	local offsetIndex = if slot % 2 == 0 then slot // 2 else -(slot // 2)
 	return CFrame.new(cfg.KartSpawnOrigin + Vector3.new(offsetIndex * cfg.KartSpawnSpacing, 0, 0))
+end
+
+-- Live karts by owner. Treat as read-only.
+function KartService.getKarts(): { [Player]: Kart }
+	return karts
 end
 
 function KartService.removeKart(player: Player)

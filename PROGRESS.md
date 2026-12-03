@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-03 (session 2)
+
+**Done**
+- **Milestone 2: airtime and flip detection.**
+  - New `StuntDetector` (server) checks each kart every Heartbeat with a downward raycast to see if it's on the ground.
+  - While airborne, it adds up the chassis's frame-to-frame rotation about its own axes, which gives flips (X), spins (Y) and rolls (Z).
+  - On landing it reports `{ airtime, flips, rolls, spins, clean }`. Each count is signed: positive is backflip, left roll and left spin. A landing is clean if the kart comes down wheels-first.
+  - Other modules can subscribe with `StuntDetector.onLanded(callback)`, which is the hook for scoring in milestone 3.
+  - Kart models get an `Airborne` attribute, so the client can read it later for the HUD.
+  - `KartService.getKarts()` exposes the live karts.
+  - New `Config.Stunts` holds the ground-check distance, minimum airtime (so bumps are ignored), turn tolerance, clean-landing threshold and a `Debug` print flag.
+
+**Next**
+- Milestone 3: trick scoring, combos, a land/crash check and a HUD.
+
+**Manual Studio steps**
+- Play, jump the ramp and watch the server Output for `[Stunt] ...` lines.
+- If small bumps register as jumps, raise `Config.Stunts.MinAirtime`. If landings are missed, raise `GroundCheckDistance`.
+- Set `Config.Stunts.Debug = false` once you're happy with it.
+
 ## 2026-12-03
 
 **Done**
