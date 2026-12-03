@@ -155,6 +155,12 @@ Config.Challenges = {
 	},
 }
 
+-- Coins for playing on consecutive days; after the last day it repeats.
+Config.LoginStreak = {
+	Rewards = { 20, 30, 40, 50, 60, 80, 150 },
+	ShowDelay = 4, -- seconds after joining before the reward popup
+}
+
 -- Global leaderboards (OrderedDataStore), shown on boards in the park.
 -- stat is a numeric field of the player's saved data.
 Config.Leaderboards = {

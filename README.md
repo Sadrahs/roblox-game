@@ -12,6 +12,17 @@ An arcade stunt-driving game for Roblox, built with [Rojo](https://rojo.space) i
 
 Before publishing, turn on **Game Settings → Security → Enable Studio Access to API Services** so DataStores work in Studio.
 
+## Controls
+
+| Action | Keyboard | Gamepad | Mobile |
+| --- | --- | --- | --- |
+| Drive / steer | W A S D | Left stick / triggers | Thumbstick |
+| Flip / roll in the air | W S / A D | Left stick | Thumbstick |
+| New kart | R | Y | "Kart" button |
+| Garage (upgrades, paint, store) | B | X | "Garage" button |
+| Stunt Run | T | L1 | "Stunt Run" button |
+| Daily challenges | C | D-pad up | "Daily" button |
+
 ## Layout
 
 | Folder | Syncs to |

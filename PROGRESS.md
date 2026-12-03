@@ -1,5 +1,29 @@
 # Progress
 
+## 2026-12-03 (session 15)
+
+**Done**
+- **Milestone 15: daily login streak.**
+  - `LoginStreakService` adds to your streak each consecutive UTC day you play and pays 20, 30, 40, 50, 60, 80, then 150 coins (day 7 onward stays at 150). Missing a day resets it to day 1.
+  - Saved as `loginDay` and `loginStreak`.
+  - `DailyRewardUi` pops up 4 s after joining with the 7-day row and today highlighted.
+- **Milestone 16: first-time tutorial hints.**
+  - `TutorialHints` runs only for new players (the `NewPlayer` attribute). Each step waits for the real action:
+    1. drive faster than 25 studs/s
+    2. get airborne
+    3. land a trick
+    4. Garage tip (8 s)
+    5. Stunt Run tip (8 s)
+  - Touch players get thumbstick and button wording.
+  - When finished it fires `TutorialDone` (no payload, handled once per session), and the server saves `tutorialDone`.
+
+**Next**
+- Milestone 17 (Sadra): launch prep. Publish, set up the game icon and thumbnails, create the pass and product ids (see session 14), and playtest everything.
+
+**Manual Studio steps**
+- To see the tutorial again, set your saved `tutorialDone` to false. The easy way is to test without API access, where every join counts as a new player.
+- The streak popup should appear about 4 s after joining.
+
 ## 2026-12-03 (session 14)
 
 **Done**

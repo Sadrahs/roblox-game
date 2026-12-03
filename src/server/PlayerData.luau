@@ -23,6 +23,9 @@ export type Data = {
 	bestRun: number, -- best Stunt Run score
 	challenges: ChallengeData,
 	receipts: { [string]: number }, -- developer product PurchaseId -> os.time() granted
+	loginDay: number, -- UTC day of the last login reward
+	loginStreak: number, -- consecutive days played
+	tutorialDone: boolean,
 }
 
 export type ChallengeData = {
@@ -61,6 +64,9 @@ local function defaultData(): Data
 		bestRun = 0,
 		challenges = { day = 0, progress = {}, claimed = {} },
 		receipts = {},
+		loginDay = 0,
+		loginStreak = 0,
+		tutorialDone = false,
 	}
 end
 
@@ -93,6 +99,13 @@ local function sanitize(raw: any): Data
 		end
 		if typeof(raw.bestRun) == "number" and raw.bestRun >= 0 then
 			data.bestRun = math.floor(raw.bestRun)
+		end
+		if typeof(raw.loginDay) == "number" and typeof(raw.loginStreak) == "number" then
+			data.loginDay = math.floor(raw.loginDay)
+			data.loginStreak = math.max(0, math.floor(raw.loginStreak))
+		end
+		if raw.tutorialDone == true then
+			data.tutorialDone = true
 		end
 		if typeof(raw.receipts) == "table" then
 			for id, time in raw.receipts do
@@ -169,6 +182,7 @@ local function publish(player: Player, data: Data)
 	player:SetAttribute("PaintsOwned", table.concat(owned, ","))
 	player:SetAttribute("Paint", data.paint)
 	player:SetAttribute("BestRun", data.bestRun)
+	player:SetAttribute("NewPlayer", not data.tutorialDone) -- read by the tutorial hints
 end
 
 local function load(player: Player)
