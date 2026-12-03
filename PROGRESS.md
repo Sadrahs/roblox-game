@@ -1,5 +1,26 @@
 # Progress
 
+## 2026-12-03 (session 5)
+
+**Done**
+- **Milestone 5: park expansion.**
+  - The new `ParkFeatures` module builds everything from Parts, with the layout in `Config.ParkLayout`:
+    - 2 kickers at x = -60
+    - a big jump (launch and landing ramps) at x = 60
+    - a half-pipe made of two curved quarter-pipes at x = -160
+    - a vertical loop at x = 160 that shifts sideways as it goes round, so the exit doesn't hit the entry
+    - 3 neon boost pads: one in front of the big jump and two in front of the loop
+  - `BoostPadService` checks on the server every Heartbeat whether a kart's chassis is over a pad, then calls `KartService.boost`.
+  - During a boost the kart drives at full throttle with higher top speed and torque for 1.5 s, and the kart model gets a `Boosting` attribute. Values are in `Config.Boost`.
+
+**Next**
+- Milestone 6: air control (pitch and roll input while airborne).
+
+**Manual Studio steps**
+- Drive each feature. The loop is the one most likely to need tuning: if karts fall off the top, raise `Config.Boost.SpeedMultiplier`, lower `ParkLayout.Loop.radius`, or add another boost pad.
+- If the big jump falls short or overshoots, move `BigJump.landingPosition` along Z.
+- If the half-pipe walls look gappy, raise `HalfPipe.segments`.
+
 ## 2026-12-03 (session 4)
 
 **Done**

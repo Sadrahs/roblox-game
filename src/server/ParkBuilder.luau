@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local ParkFeatures = require(script.Parent.ParkFeatures)
 
 local ParkBuilder = {}
 
@@ -56,6 +57,8 @@ function ParkBuilder.build(): Model
 	ramp.Color = cfg.RampColor
 	ramp.Material = Enum.Material.SmoothPlastic
 	ramp.Parent = park
+
+	ParkFeatures.build(park)
 
 	park.Parent = workspace
 	return park

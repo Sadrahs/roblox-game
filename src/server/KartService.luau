@@ -17,6 +17,8 @@ local KartService = {}
 local karts: { [Player]: Kart } = {}
 local slots: { [Player]: number } = {}
 local lastRequest: { [Player]: number } = {}
+local boostUntil: { [Model]: number } = {}
+local lastBoost: { [Model]: number } = {}
 local kartFolder: Folder
 
 local function claimSlot(player: Player): number
@@ -50,10 +52,28 @@ function KartService.getKarts(): { [Player]: Kart }
 	return karts
 end
 
+-- Gives the player's kart a short burst of speed (server-triggered only).
+function KartService.boost(player: Player)
+	local kart = karts[player]
+	if not kart then
+		return
+	end
+	local now = os.clock()
+	local last = lastBoost[kart.model]
+	if last and now - last < Config.Boost.Cooldown then
+		return
+	end
+	lastBoost[kart.model] = now
+	boostUntil[kart.model] = now + Config.Boost.Duration
+	kart.model:SetAttribute("Boosting", true)
+end
+
 function KartService.removeKart(player: Player)
 	local kart = karts[player]
 	if kart then
 		karts[player] = nil
+		boostUntil[kart.model] = nil
+		lastBoost[kart.model] = nil
 		kart.model:Destroy()
 	end
 end
@@ -96,15 +116,28 @@ function KartService.spawnKart(player: Player): Kart?
 	return kart
 end
 
-local function driveKart(kart: Kart)
+local function driveKart(kart: Kart, now: number)
 	local cfg = Config.Kart
 	local occupied = kart.seat.Occupant ~= nil
 	local throttle = if occupied then math.clamp(kart.seat.ThrottleFloat, -1, 1) else 0
 	local steer = if occupied then math.clamp(kart.seat.SteerFloat, -1, 1) else 0
 
 	-- Forward is -Z; with the axle along +X, forward wheel spin is negative.
-	local angularVelocity = -throttle * cfg.MaxSpeed / cfg.WheelRadius
+	local speed = cfg.MaxSpeed
 	local torque = if throttle ~= 0 then cfg.MotorTorque else cfg.BrakeTorque
+	local until_ = boostUntil[kart.model]
+	if until_ then
+		if now < until_ then
+			throttle = 1 -- a boost always pushes forward at full power
+			speed *= Config.Boost.SpeedMultiplier
+			torque = cfg.MotorTorque * Config.Boost.TorqueMultiplier
+		else
+			boostUntil[kart.model] = nil
+			kart.model:SetAttribute("Boosting", false)
+		end
+	end
+
+	local angularVelocity = -throttle * speed / cfg.WheelRadius
 	for _, motor in kart.motors do
 		motor.AngularVelocity = angularVelocity
 		motor.MotorMaxTorque = torque
@@ -164,11 +197,12 @@ function KartService.start()
 	end
 
 	RunService.Heartbeat:Connect(function()
+		local now = os.clock()
 		for player, kart in karts do
 			if kart.model.Parent == nil then
 				karts[player] = nil
 			else
-				driveKart(kart)
+				driveKart(kart, now)
 			end
 		end
 	end)

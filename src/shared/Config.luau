@@ -15,6 +15,46 @@ Config.Park = {
 	RampColor = Color3.fromRGB(230, 120, 40),
 }
 
+-- Park features built by ParkFeatures. Karts approach everything heading -Z.
+Config.ParkLayout = {
+	TrackColor = Color3.fromRGB(70, 70, 80),
+	Kickers = {
+		{ position = Vector3.new(-60, 0, -20), size = Vector3.new(10, 3, 6) },
+		{ position = Vector3.new(-60, 0, -90), size = Vector3.new(10, 4, 7) },
+	},
+	BigJump = {
+		launchPosition = Vector3.new(60, 0, -60),
+		launchSize = Vector3.new(20, 12, 40),
+		landingPosition = Vector3.new(60, 0, -117),
+		landingSize = Vector3.new(20, 10, 50),
+	},
+	HalfPipe = {
+		center = Vector3.new(-160, 0, -100), -- center of the flat bottom
+		length = 120, -- along Z
+		flatWidth = 24,
+		radius = 16,
+		segments = 10, -- planks per quarter-pipe
+	},
+	Loop = {
+		center = Vector3.new(160, 0, -170), -- loop bottom
+		radius = 14,
+		width = 14,
+		segments = 40,
+	},
+	BoostPads = {
+		{ position = Vector3.new(60, 0, 0), size = Vector3.new(12, 0.4, 10) },
+		{ position = Vector3.new(160, 0, -100), size = Vector3.new(12, 0.4, 10) },
+		{ position = Vector3.new(160, 0, -60), size = Vector3.new(12, 0.4, 10) },
+	},
+}
+
+Config.Boost = {
+	Duration = 1.5, -- seconds
+	SpeedMultiplier = 1.9,
+	TorqueMultiplier = 2,
+	Cooldown = 0.5, -- seconds before the same kart can trigger a pad again
+}
+
 Config.Kart = {
 	ChassisSize = Vector3.new(5, 1, 8),
 	ChassisColor = Color3.fromRGB(200, 40, 40),
