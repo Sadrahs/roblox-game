@@ -51,6 +51,15 @@ Config.Scoring = {
 	MaxMultiplier = 5,
 }
 
+Config.Data = {
+	StoreName = "StuntRushPlayerData_v1",
+	KeyPrefix = "player_",
+	MaxRetries = 4,
+	RetryDelay = 1, -- seconds; doubles after each failed attempt
+	AutosaveInterval = 120, -- seconds
+	PointsPerCoin = 100, -- stunt points needed to earn one coin
+}
+
 Config.Remotes = {
 	KartRequestCooldown = 3, -- seconds between RequestKart calls per player
 }

@@ -3,12 +3,13 @@
 -- A clean landing adds its points times the combo multiplier. Taking off
 -- again within Config.Scoring.ComboWindow of a clean landing grows the
 -- multiplier; a crash landing resets it and scores nothing.
--- The running total lives in the player's "StuntScore" attribute.
+-- Points are stored through PlayerData (score, coins, leaderstats).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local PlayerData = require(script.Parent.PlayerData)
 local Remotes = require(script.Parent.Remotes)
 local StuntDetector = require(script.Parent.StuntDetector)
 local TrickScorer = require(script.Parent.TrickScorer)
@@ -22,11 +23,6 @@ local ScoreService = {}
 
 local combos: { [Player]: Combo } = {}
 local stuntEvent: RemoteEvent
-
-function ScoreService.getScore(player: Player): number
-	local value = player:GetAttribute("StuntScore")
-	return if typeof(value) == "number" then value else 0
-end
 
 local function onLanded(result: StuntDetector.StuntResult)
 	local player = result.player
@@ -45,7 +41,7 @@ local function onLanded(result: StuntDetector.StuntResult)
 			tricks = {},
 			points = 0,
 			multiplier = 1,
-			total = ScoreService.getScore(player),
+			total = PlayerData.getScore(player),
 		})
 		return
 	end
@@ -61,8 +57,7 @@ local function onLanded(result: StuntDetector.StuntResult)
 	local scored = TrickScorer.score(result)
 	local multiplier = math.min(combo.chain, Config.Scoring.MaxMultiplier)
 	local points = scored.points * multiplier
-	local total = ScoreService.getScore(player) + points
-	player:SetAttribute("StuntScore", total)
+	local total = PlayerData.addPoints(player, points) or PlayerData.getScore(player)
 
 	stuntEvent:FireClient(player, {
 		crashed = false,
@@ -80,13 +75,6 @@ function ScoreService.start()
 
 	StuntDetector.onLanded(onLanded)
 
-	local function onPlayerAdded(player: Player)
-		player:SetAttribute("StuntScore", 0)
-	end
-	Players.PlayerAdded:Connect(onPlayerAdded)
-	for _, player in Players:GetPlayers() do
-		onPlayerAdded(player)
-	end
 	Players.PlayerRemoving:Connect(function(player)
 		combos[player] = nil
 	end)

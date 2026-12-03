@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-03 (session 4)
+
+**Done**
+- **Milestone 4: leaderstats and DataStore saving.**
+  - `Leaderstats` creates `Score` and `Coins` in the player list.
+  - `PlayerData` loads and saves `{ version, score, coins }` per player (key `player_<UserId>`).
+    - Every DataStore call is wrapped in `pcall`, with retries and exponential backoff.
+    - It saves on `PlayerRemoving`, on `BindToClose` (waiting up to 25 s for pending saves), and every 2 minutes.
+    - Loaded data is checked and cleaned up before use.
+    - If a load fails, the player can still play, but that session is never saved, so their real data isn't overwritten.
+  - Stunt points now go through `PlayerData.addPoints`: score goes up, and every 100 points becomes 1 coin (`Config.Data.PointsPerCoin`). The HUD score now shows the saved lifetime score.
+  - All tuning values are in the new `Config.Data`.
+
+**Next**
+- Milestone 5: park expansion (kickers, a half-pipe, a loop, boost pads).
+
+**Manual Studio steps**
+- Publish the place, then turn on **Game Settings → Security → Enable Studio Access to API Services** so saving works in Studio. Without it you'll see `[PlayerData]` warnings and nothing is saved.
+- Test it: score some points, stop, press Play again, and check that Score and Coins come back.
+
 ## 2026-12-03 (session 3)
 
 **Done**
