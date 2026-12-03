@@ -2,6 +2,7 @@
 -- Client entry point: wires up input controllers.
 
 local ChallengesUi = require(script.Parent.ChallengesUi)
+local ChatTags = require(script.Parent.ChatTags)
 local Effects = require(script.Parent.Effects)
 local RespawnInput = require(script.Parent.RespawnInput)
 local ShopUi = require(script.Parent.ShopUi)
@@ -16,3 +17,4 @@ StuntRunUi.start()
 ChallengesUi.start()
 Effects.start()
 TrickCallouts.start()
+ChatTags.start()

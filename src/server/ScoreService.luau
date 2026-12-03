@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local MonetizationService = require(script.Parent.MonetizationService)
 local PlayerData = require(script.Parent.PlayerData)
 local Remotes = require(script.Parent.Remotes)
 local Signal = require(ReplicatedStorage.Shared.Signal)
@@ -81,7 +82,8 @@ local function onLanded(result: StuntDetector.StuntResult)
 
 	local multiplier = math.min(combo.chain, Config.Scoring.MaxMultiplier)
 	local points = scored.points * multiplier
-	local total = PlayerData.addPoints(player, points) or PlayerData.getScore(player)
+	local total = PlayerData.addPoints(player, points, MonetizationService.coinMultiplier(player))
+		or PlayerData.getScore(player)
 
 	stuntEvent:FireClient(player, {
 		crashed = false,

@@ -6,6 +6,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 
 local PaintTab = require(script.Parent.PaintTab)
+local StoreTab = require(script.Parent.StoreTab)
 local UiKit = require(script.Parent.UiKit)
 local UpgradesTab = require(script.Parent.UpgradesTab)
 
@@ -22,6 +23,7 @@ local player = Players.LocalPlayer
 local tabs: { { name: string, build: TabBuilder } } = {
 	{ name = "Upgrades", build = UpgradesTab.build },
 	{ name = "Paint", build = PaintTab.build },
+	{ name = "Store", build = StoreTab.build },
 }
 
 -- Lets other modules add a tab (e.g. the Robux store) before start().

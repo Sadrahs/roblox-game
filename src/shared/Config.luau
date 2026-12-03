@@ -204,8 +204,62 @@ Config.Paints = {
 		material = Enum.Material.Foil,
 		cost = 900,
 	},
+	-- VIP-only paints (free with the VIP pass).
+	{
+		id = "NeonPink",
+		name = "Neon Pink",
+		color = Color3.fromRGB(255, 60, 200),
+		material = Enum.Material.Neon,
+		cost = 0,
+		vip = true,
+	},
+	{
+		id = "NeonCyan",
+		name = "Neon Cyan",
+		color = Color3.fromRGB(0, 230, 255),
+		material = Enum.Material.Neon,
+		cost = 0,
+		vip = true,
+	},
+	{
+		id = "NeonLime",
+		name = "Neon Lime",
+		color = Color3.fromRGB(150, 255, 50),
+		material = Enum.Material.Neon,
+		cost = 0,
+		vip = true,
+	},
 }
 Config.DefaultPaint = "Red"
+
+-- Robux store. Create the passes/products in the Creator Hub, then paste
+-- their ids here. id = 0 means "not set up yet" (shown as Coming soon).
+-- priceHint is only shown if the real price can't be fetched.
+Config.Monetization = {
+	GamePasses = {
+		DoubleCoins = {
+			id = 0,
+			name = "2x Coins",
+			description = "Earn double coins from every trick.",
+			priceHint = 149,
+		},
+		VIP = {
+			id = 0,
+			name = "VIP",
+			description = "3 exclusive neon paints and a [VIP] chat tag.",
+			priceHint = 199,
+		},
+	},
+	PassOrder = { "DoubleCoins", "VIP" },
+	CoinPacks = {
+		{ id = 0, name = "Coin Pouch", coins = 250, priceHint = 49 },
+		{ id = 0, name = "Coin Bag", coins = 700, priceHint = 99, tag = "Popular" },
+		{ id = 0, name = "Coin Chest", coins = 2000, priceHint = 249 },
+		{ id = 0, name = "Coin Vault", coins = 6000, priceHint = 599, tag = "Best value" },
+	},
+	PremiumCoinBonus = 0.2, -- Roblox Premium members earn +20% trick coins
+	ReceiptHistoryLimit = 50, -- purchase ids remembered per player
+}
 
 -- Effects. Sound ids can be swapped for Creator Store audio (rbxassetid://...).
 Config.Effects = {

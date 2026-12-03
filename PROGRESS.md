@@ -1,5 +1,32 @@
 # Progress
 
+## 2026-12-03 (session 14)
+
+**Done**
+- **Milestone 14: Robux store.** Nothing sold gives power over other players, and the whole game stays free.
+  - **Game passes:**
+    - **2x Coins** doubles the coins earned from tricks.
+    - **VIP** unlocks 3 neon paints (Neon Pink, Neon Cyan, Neon Lime) for free and adds a gold `[VIP]` chat tag.
+  - **Coin packs** (developer products): Pouch 250, Bag 700 ("Popular"), Chest 2,000, Vault 6,000 ("Best value").
+  - **Roblox Premium** members get +20% trick coins. That rewards Premium players, and Premium playtime earns you Premium Payouts.
+  - `MonetizationService` (server):
+    - Checks pass ownership on join with `pcall`, and grants passes bought mid-session through `PromptGamePassPurchaseFinished`. Ownership is mirrored to `Pass_<Name>` attributes.
+    - Its `ProcessReceipt` records the PurchaseId in the player's saved `receipts` together with the coins. It only returns `PurchaseGranted` after `PlayerData.saveNow` succeeds; otherwise it returns `NotProcessedYet` so Roblox retries. A retried PurchaseId never grants twice. The 50 most recent receipts are kept.
+  - `PlayerData` changes: new `receipts` field, `canSave()`, and `addPoints` takes a coin multiplier (fractions carry over, so +20% isn't lost to rounding).
+  - The Garage has a new **Store** tab. It shows real Robux prices when Roblox returns them (otherwise the price hints) and opens Roblox's own purchase prompts. Passes you own show "Owned".
+  - Anything without an id shows "Coming soon".
+
+**Next**
+- Milestones 15–16: daily login streak, first-time tutorial hints.
+
+**Manual steps (needed to sell anything)**
+1. Publish the game: **File → Publish to Roblox**.
+2. In the Creator Hub (create.roblox.com → your game → **Monetization**):
+   - Create the **2x Coins** and **VIP** passes, and give each an icon and a price.
+   - Create 4 **Developer Products** for the coin packs.
+3. Paste their ids into `Config.Monetization` (`GamePasses.*.id` and `CoinPacks[*].id`).
+4. Test the purchases in Studio. Studio purchases are free test purchases.
+
 ## 2026-12-03 (session 13)
 
 **Done**

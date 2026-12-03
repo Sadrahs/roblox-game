@@ -78,8 +78,9 @@ function PaintTab.build(container: Frame, ctx: Context): () -> ()
 				button.Text = "Equip"
 				button.BackgroundColor3 = Color3.fromRGB(70, 130, 220)
 			elseif paint.vip then
-				button.Text = "VIP"
-				button.BackgroundColor3 = UiKit.AccentColor
+				local isVip = player:GetAttribute("Pass_VIP") == true
+				button.Text = if isVip then "Unlock" else "VIP only"
+				button.BackgroundColor3 = if isVip then UiKit.GoodColor else UiKit.AccentColor
 			else
 				button.Text = paint.cost .. " coins"
 				button.BackgroundColor3 = if ctx.getCoins() >= paint.cost then UiKit.GoodColor else UiKit.DisabledColor
@@ -104,6 +105,7 @@ function PaintTab.build(container: Frame, ctx: Context): () -> ()
 	end
 	player:GetAttributeChangedSignal("PaintsOwned"):Connect(refresh)
 	player:GetAttributeChangedSignal("Paint"):Connect(refresh)
+	player:GetAttributeChangedSignal("Pass_VIP"):Connect(refresh)
 	return refresh
 end
 

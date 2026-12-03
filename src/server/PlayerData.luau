@@ -22,6 +22,7 @@ export type Data = {
 	paint: string, -- equipped paint id
 	bestRun: number, -- best Stunt Run score
 	challenges: ChallengeData,
+	receipts: { [string]: number }, -- developer product PurchaseId -> os.time() granted
 }
 
 export type ChallengeData = {
@@ -34,6 +35,7 @@ type Session = {
 	data: Data,
 	canSave: boolean,
 	pointRemainder: number, -- points not yet converted into a coin
+	coinFraction: number, -- leftover fraction from coin multipliers
 }
 
 local DATA_VERSION = 1
@@ -58,6 +60,7 @@ local function defaultData(): Data
 		paint = Config.DefaultPaint,
 		bestRun = 0,
 		challenges = { day = 0, progress = {}, claimed = {} },
+		receipts = {},
 	}
 end
 
@@ -90,6 +93,13 @@ local function sanitize(raw: any): Data
 		end
 		if typeof(raw.bestRun) == "number" and raw.bestRun >= 0 then
 			data.bestRun = math.floor(raw.bestRun)
+		end
+		if typeof(raw.receipts) == "table" then
+			for id, time in raw.receipts do
+				if typeof(id) == "string" and typeof(time) == "number" then
+					data.receipts[id] = time
+				end
+			end
 		end
 		local rawChallenges = raw.challenges
 		if typeof(rawChallenges) == "table" and typeof(rawChallenges.day) == "number" then
@@ -164,7 +174,7 @@ end
 local function load(player: Player)
 	Leaderstats.create(player)
 
-	local session: Session = { data = defaultData(), canSave = false, pointRemainder = 0 }
+	local session: Session = { data = defaultData(), canSave = false, pointRemainder = 0, coinFraction = 0 }
 	local activeStore = store
 	if activeStore then
 		local ok, raw = withRetries("load " .. player.UserId, function()
@@ -231,15 +241,22 @@ function PlayerData.update(player: Player, mutate: (Data) -> ()): boolean
 	return true
 end
 
+-- True if this session's data came from the DataStore and will be saved.
+function PlayerData.canSave(player: Player): boolean
+	local session = sessions[player]
+	return session ~= nil and session.canSave
+end
+
 -- Saves right away (yields). Returns true only if the save succeeded.
 function PlayerData.saveNow(player: Player): boolean
 	local session = sessions[player]
 	return session ~= nil and save(player, session)
 end
 
--- Adds stunt points to the player's score and converts them into coins.
--- Returns the new score, or nil if the player's data isn't loaded yet.
-function PlayerData.addPoints(player: Player, points: number): number?
+-- Adds stunt points to the player's score and converts them into coins,
+-- scaled by coinMultiplier (perks like 2x Coins). Returns the new score, or
+-- nil if the player's data isn't loaded yet.
+function PlayerData.addPoints(player: Player, points: number, coinMultiplier: number?): number?
 	local session = sessions[player]
 	if not session or points <= 0 then
 		return nil
@@ -249,8 +266,11 @@ function PlayerData.addPoints(player: Player, points: number): number?
 
 	local perCoin = Config.Data.PointsPerCoin
 	local pool = session.pointRemainder + points
-	session.data.coins += pool // perCoin
 	session.pointRemainder = pool % perCoin
+	local exact = (pool // perCoin) * (coinMultiplier or 1) + session.coinFraction
+	local whole = math.floor(exact)
+	session.coinFraction = exact - whole
+	session.data.coins += whole
 
 	publish(player, session.data)
 	return session.data.score
