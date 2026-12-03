@@ -40,6 +40,17 @@ Config.Stunts = {
 	Debug = true, -- print each landing to the server output
 }
 
+Config.Scoring = {
+	FlipPoints = 500, -- per full flip
+	RollPoints = 400, -- per full barrel roll
+	SpinPoints = 300, -- per full 360 spin
+	AirtimePointsPerSecond = 100,
+	BigAirTime = 2, -- seconds of airtime for the Big Air bonus
+	BigAirBonus = 250,
+	ComboWindow = 3, -- seconds after a clean landing to take off again and keep the combo
+	MaxMultiplier = 5,
+}
+
 Config.Remotes = {
 	KartRequestCooldown = 3, -- seconds between RequestKart calls per player
 }

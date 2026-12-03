@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-03 (session 3)
+
+**Done**
+- **Milestone 3: trick scoring, combos, land/crash check and HUD.**
+  - `TrickScorer` (pure logic) turns a landing into named tricks, e.g. "Double Backflip + 360 Spin + Big Air", and base points from flips, rolls, spins, airtime and the Big Air bonus.
+  - `ScoreService` subscribes to `StuntDetector.onLanded`.
+    - A clean landing adds points × the combo multiplier to the player's `StuntScore` attribute.
+    - Taking off again within `ComboWindow` of a clean landing grows the multiplier, up to `MaxMultiplier`.
+    - A crash landing scores nothing and resets the combo.
+  - The server sends results to the driver over the new `StuntEvent` remote (server→client only; anything clients send on it is ignored).
+  - `StuntHud` (client) shows the score at the top, a live `AIR x.xs` timer, a trick popup (or `CRASHED!`) and a combo label with a countdown bar.
+  - All point values are in the new `Config.Scoring`.
+
+**Next**
+- Milestone 4: leaderstats (Score, Coins) and DataStore saving.
+
+**Manual Studio steps**
+- Play and jump the ramp. Check the popup, combo bar and score. Try flipping or spinning off the ramp; real control of the kart in the air comes with milestone 6.
+- Tune `Config.Scoring` to taste.
+
 ## 2026-12-03 (session 2)
 
 **Done**
