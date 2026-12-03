@@ -207,6 +207,22 @@ Config.Paints = {
 }
 Config.DefaultPaint = "Red"
 
+-- Effects. Sound ids can be swapped for Creator Store audio (rbxassetid://...).
+Config.Effects = {
+	Sounds = {
+		Trick = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.6, pitch = 1.2 },
+		Land = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.8, pitch = 1 },
+		Crash = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 1, pitch = 0.6 },
+		Boost = { id = "rbxasset://sounds/action_jump.mp3", volume = 0.7, pitch = 0.7 },
+		Coin = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.4, pitch = 1.8 },
+	},
+	BoostFov = 85, -- camera field of view while boosting
+	NormalFov = 70,
+	CrashShake = 0.6, -- studs of camera shake on a crash
+	CalloutMinPoints = 300, -- smaller landings aren't announced to others
+	CalloutDuration = 2, -- seconds a callout stays above a kart
+}
+
 Config.Remotes = {
 	KartRequestCooldown = 3, -- seconds between RequestKart calls per player
 	BuyUpgradeCooldown = 0.25, -- seconds between BuyUpgrade calls per player

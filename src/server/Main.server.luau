@@ -3,6 +3,7 @@
 
 local AirControl = require(script.Parent.AirControl)
 local BoostPadService = require(script.Parent.BoostPadService)
+local CalloutService = require(script.Parent.CalloutService)
 local ChallengeService = require(script.Parent.ChallengeService)
 local KartService = require(script.Parent.KartService)
 local LeaderboardService = require(script.Parent.LeaderboardService)
@@ -25,4 +26,5 @@ AirControl.start()
 ScoreService.start()
 StuntRunService.start()
 ChallengeService.start()
+CalloutService.start()
 LeaderboardService.start(park)

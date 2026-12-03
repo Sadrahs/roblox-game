@@ -71,6 +71,10 @@ function KartService.boost(player: Player)
 	lastBoost[kart.model] = now
 	boostUntil[kart.model] = now + Config.Boost.Duration
 	kart.model:SetAttribute("Boosting", true)
+	local flames = kart.chassis:FindFirstChild("BoostFlames", true)
+	if flames and flames:IsA("ParticleEmitter") then
+		flames.Enabled = true
+	end
 end
 
 function KartService.removeKart(player: Player)
@@ -141,6 +145,10 @@ local function driveKart(player: Player, kart: Kart, now: number)
 		else
 			boostUntil[kart.model] = nil
 			kart.model:SetAttribute("Boosting", false)
+			local flames = kart.chassis:FindFirstChild("BoostFlames", true)
+			if flames and flames:IsA("ParticleEmitter") then
+				flames.Enabled = false
+			end
 		end
 	end
 

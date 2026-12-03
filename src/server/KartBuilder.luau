@@ -159,6 +159,35 @@ function KartBuilder.build(cframe: CFrame): Kart
 	airTorque.Attachment0 = attachment(chassis, "Center", Vector3.zero)
 	airTorque.Parent = chassis
 
+	-- Effects: boost flames out the back (toggled by KartService) and a dust
+	-- burst under the kart (emitted by clients on landing).
+	local exhaust = attachment(chassis, "Exhaust", Vector3.new(0, 0, size.Z / 2))
+	local flames = Instance.new("ParticleEmitter")
+	flames.Name = "BoostFlames"
+	flames.Enabled = false
+	flames.Color = ColorSequence.new(Color3.fromRGB(255, 220, 80), Color3.fromRGB(255, 70, 20))
+	flames.LightEmission = 1
+	flames.Size = NumberSequence.new(1.2, 0)
+	flames.Lifetime = NumberRange.new(0.2, 0.4)
+	flames.Rate = 80
+	flames.Speed = NumberRange.new(12, 18)
+	flames.SpreadAngle = Vector2.new(12, 12)
+	flames.EmissionDirection = Enum.NormalId.Back
+	flames.Parent = exhaust
+
+	local underside = attachment(chassis, "Underside", Vector3.new(0, -size.Y / 2, 0))
+	local dust = Instance.new("ParticleEmitter")
+	dust.Name = "LandingDust"
+	dust.Enabled = false
+	dust.Color = ColorSequence.new(Color3.fromRGB(200, 190, 170))
+	dust.Transparency = NumberSequence.new(0.3, 1)
+	dust.Size = NumberSequence.new(1.5, 4)
+	dust.Lifetime = NumberRange.new(0.4, 0.8)
+	dust.Speed = NumberRange.new(8, 14)
+	dust.SpreadAngle = Vector2.new(180, 20)
+	dust.Drag = 4
+	dust.Parent = underside
+
 	return {
 		model = model,
 		chassis = chassis,

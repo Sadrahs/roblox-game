@@ -1,5 +1,30 @@
 # Progress
 
+## 2026-12-03 (session 13)
+
+**Done**
+- **Milestone 13: juice and social.**
+  - Karts now have two particle effects:
+    - `BoostFlames`, an emitter out the back that the server switches on and off with boosts, so everyone sees it.
+    - `LandingDust`, under the chassis, which clients burst on landings.
+  - New `CalloutService` (server) uses the `TrickCallout` remote (server→client only) to tell everyone about good landings.
+  - New `TrickCallouts` (client) shows floating gold text above *other* players' karts, like "Double Backflip + 360 Spin +2,400". This is the social show-off hook.
+  - New `Effects` (client), for your own kart only:
+    - trick, landing, crash, boost and coin sounds
+    - landing dust
+    - an FOV kick to 85 while boosting
+    - a short camera shake on crashes
+  - All effect values are in `Config.Effects`. Sounds use built-in `rbxasset://sounds/...` files.
+  - New `KartFinder` client helper.
+
+**Next**
+- Milestone 14: Robux store (2x Coins and VIP passes, coin packs).
+
+**Manual Studio steps**
+- Boost over a cyan pad (flames, FOV kick, sound), land a jump (dust and sound), and crash one (shake).
+- To see callouts, test with 2 players: **Test → Clients and Servers → 2 Players**.
+- The built-in sounds are placeholders. For better ones, pick free audio in the Creator Store and put the `rbxassetid://...` ids in `Config.Effects.Sounds`. If a sound doesn't play, that's the first place to check.
+
 ## 2026-12-03 (session 12)
 
 **Done**
