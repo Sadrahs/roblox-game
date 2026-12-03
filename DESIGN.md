@@ -93,4 +93,10 @@ Drive → launch off a ramp → do tricks in the air (flips, spins, airtime) →
 14. Robux store: 2x Coins and VIP passes, coin packs, and safe receipt handling.
 15. Daily login streak reward.
 16. First-time player hints (tutorial).
-17. Launch prep (Sadra, in Studio): game icon, thumbnails, description, and creating the pass and product IDs.
+17. Launch prep (Sadra, in Studio): game icon, thumbnails, description, and creating the pass and product IDs. **Manual: automated sessions skip this one.**
+18. Ground tricks: drift scoring (sliding sideways at speed) and wheelies (front wheels off the ground), so the combo can continue between jumps.
+19. Kart bodies: unlockable cosmetic body shapes built from Parts (buggy, monster truck, retro racer), saved like paints.
+20. Mega Ramp zone: a second area with a huge ramp and landing that unlocks at a lifetime score, so there's a goal to work toward.
+21. Stunt Battle rounds: every few minutes a 3-minute server-wide round. The top 3 win coin prizes, announced to everyone.
+22. Weekly leaderboard that resets each week (OrderedDataStore keyed by week), so new players can reach the top.
+23. Analytics: AnalyticsService funnel and custom events for the tutorial, Stunt Runs and store views, to see where players drop off.

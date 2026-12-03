@@ -18,7 +18,7 @@
   - When finished it fires `TutorialDone` (no payload, handled once per session), and the server saves `tutorialDone`.
 
 **Next**
-- Milestone 17 (Sadra): launch prep. Publish, set up the game icon and thumbnails, create the pass and product ids (see session 14), and playtest everything.
+- Milestone 17 is manual for Sadra (launch prep). Automated sessions should continue with **milestone 18: ground tricks (drifts and wheelies)**.
 
 **Manual Studio steps**
 - To see the tutorial again, set your saved `tutorialDone` to false. The easy way is to test without API access, where every join counts as a new player.
