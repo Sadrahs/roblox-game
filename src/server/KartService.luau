@@ -9,11 +9,15 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local KartBuilder = require(script.Parent.KartBuilder)
 local Remotes = require(script.Parent.Remotes)
+local Signal = require(ReplicatedStorage.Shared.Signal)
 local UpgradeService = require(script.Parent.UpgradeService)
 
 export type Kart = KartBuilder.Kart
 
 local KartService = {}
+
+-- Fires (player, kart) after a new kart is built and placed.
+KartService.kartSpawned = Signal.new() :: Signal.Signal<Player, Kart>
 
 local karts: { [Player]: Kart } = {}
 local slots: { [Player]: number } = {}
@@ -114,6 +118,7 @@ function KartService.spawnKart(player: Player): Kart?
 	end)
 
 	kart.seat:Sit(humanoid)
+	KartService.kartSpawned:fire(player, kart)
 	return kart
 end
 

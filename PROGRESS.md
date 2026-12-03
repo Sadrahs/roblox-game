@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-12-03 (session 8)
+
+**Done**
+- **Milestone 8: kart paints.**
+  - There are 10 paints in `Config.Paints`: 8 colors and 2 special finishes, Gold and Chrome, which use the shiny Foil material. Red is free; the others cost coins.
+  - `PaintService` handles the `PaintAction` RemoteFunction, which takes `("buy" | "equip", id)`. It checks the arguments' types, that the paint exists, a rate limit, and that the player owns the paint or has the coins. Buying equips the paint right away.
+  - Karts get painted when they spawn, through the new `KartService.kartSpawned` signal, and when their data loads.
+  - `setLockRule` is a hook for VIP-only paints, which arrive with milestone 14.
+  - `PlayerData` changes:
+    - New saved fields: `paints` (owned set) and `paint` (equipped). Both are checked against `Config` on load.
+    - A generic API so new features don't need custom functions: `get`, `update`, `saveNow` and a `loaded` signal.
+    - Saves now deep-copy the data.
+    - Initial loads are deferred, so every service hears the `loaded` signal.
+  - New shared `Signal` and `Paints` modules.
+  - The client shop is now the **Garage** window, with an Upgrades tab and a Paint tab (a grid of color swatches with Buy / Equip / Equipped). Shared UI helpers are in `UiKit`. Other modules can add tabs with `ShopUi.addTab`.
+
+**Next**
+- Milestone 9: score sanity checks.
+
+**Manual Studio steps**
+- Press B, open the Paint tab, and buy and equip a color. The kart should repaint right away. Respawn with R and check it keeps the color.
+
 ## 2026-12-03 (playtest notes)
 
 **Done**

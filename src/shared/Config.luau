@@ -115,9 +115,37 @@ Config.Upgrades = {
 }
 Config.UpgradeOrder = { "Speed", "Torque", "AirControl" }
 
+-- Kart paints. cost = coins to unlock; the default paint is free.
+Config.Paints = {
+	{ id = "Red", name = "Racing Red", color = Color3.fromRGB(200, 40, 40), cost = 0 },
+	{ id = "Blue", name = "Ocean Blue", color = Color3.fromRGB(40, 110, 220), cost = 40 },
+	{ id = "Lime", name = "Lime", color = Color3.fromRGB(110, 210, 60), cost = 40 },
+	{ id = "Orange", name = "Sunset", color = Color3.fromRGB(255, 140, 30), cost = 60 },
+	{ id = "Purple", name = "Grape", color = Color3.fromRGB(130, 60, 200), cost = 80 },
+	{ id = "Pink", name = "Bubblegum", color = Color3.fromRGB(255, 120, 190), cost = 80 },
+	{ id = "Black", name = "Midnight", color = Color3.fromRGB(25, 25, 30), cost = 150 },
+	{ id = "White", name = "Pearl", color = Color3.fromRGB(240, 240, 245), cost = 150 },
+	{
+		id = "Gold",
+		name = "Gold",
+		color = Color3.fromRGB(230, 180, 40),
+		material = Enum.Material.Foil,
+		cost = 600,
+	},
+	{
+		id = "Chrome",
+		name = "Chrome",
+		color = Color3.fromRGB(200, 205, 215),
+		material = Enum.Material.Foil,
+		cost = 900,
+	},
+}
+Config.DefaultPaint = "Red"
+
 Config.Remotes = {
 	KartRequestCooldown = 3, -- seconds between RequestKart calls per player
 	BuyUpgradeCooldown = 0.25, -- seconds between BuyUpgrade calls per player
+	PaintActionCooldown = 0.25, -- seconds between PaintAction calls per player
 }
 
 Config.Input = {

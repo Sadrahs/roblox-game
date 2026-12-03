@@ -1,40 +1,32 @@
 --!strict
--- Upgrade shop panel. Opens with the Shop button or B / ButtonX.
--- Purchases go through the BuyUpgrade remote; the server decides.
+-- The Garage window: tabs for upgrades and paints (more tabs plug in later).
+-- Opens with the Shop button or B / ButtonX. The server decides every purchase.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage.Shared.Config)
-local Upgrades = require(ReplicatedStorage.Shared.Upgrades)
+local PaintTab = require(script.Parent.PaintTab)
+local UiKit = require(script.Parent.UiKit)
+local UpgradesTab = require(script.Parent.UpgradesTab)
+
+export type Context = {
+	setStatus: (ok: boolean, message: string) -> (),
+	getCoins: () -> number,
+}
+type TabBuilder = (container: Frame, ctx: Context) -> () -> ()
 
 local ShopUi = {}
 
 local player = Players.LocalPlayer
 
-local FONT = Enum.Font.FredokaOne
-local PANEL_COLOR = Color3.fromRGB(25, 25, 35)
-local BUY_COLOR = Color3.fromRGB(60, 180, 90)
-local DISABLED_COLOR = Color3.fromRGB(90, 90, 100)
+local tabs: { { name: string, build: TabBuilder } } = {
+	{ name = "Upgrades", build = UpgradesTab.build },
+	{ name = "Paint", build = PaintTab.build },
+}
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-end
-
-local function text(parent: Instance, props: { [string]: any }): TextLabel
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Font = FONT
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextScaled = true
-	for key, value in props do
-		(label :: any)[key] = value
-	end
-	label.Parent = parent
-	return label
+-- Lets other modules add a tab (e.g. the Robux store) before start().
+function ShopUi.addTab(name: string, build: TabBuilder)
+	table.insert(tabs, { name = name, build = build })
 end
 
 local function getCoins(): number
@@ -43,155 +35,145 @@ local function getCoins(): number
 	return if coins and coins:IsA("IntValue") then coins.Value else 0
 end
 
-local function getLevel(name: string): number
-	local value = player:GetAttribute(Upgrades.attributeName(name))
-	return if typeof(value) == "number" then value else 0
+local openFn: ((string?) -> ())? = nil
+
+-- Opens the Garage, optionally on a named tab.
+function ShopUi.open(tabName: string?)
+	if openFn then
+		openFn(tabName)
+	end
 end
 
 function ShopUi.start()
-	local buyUpgrade = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("BuyUpgrade") :: RemoteFunction
-
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "ShopUi"
 	gui.ResetOnSpawn = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
-	local openButton = Instance.new("TextButton")
-	openButton.Name = "OpenShop"
-	openButton.AnchorPoint = Vector2.new(0, 1)
-	openButton.Position = UDim2.new(0, 16, 1, -16)
-	openButton.Size = UDim2.fromOffset(110, 44)
-	openButton.BackgroundColor3 = BUY_COLOR
-	openButton.Font = FONT
-	openButton.Text = "Shop (B)"
-	openButton.TextColor3 = Color3.new(1, 1, 1)
-	openButton.TextScaled = true
-	openButton.Parent = gui
-	corner(openButton, 10)
-
-	local panel = Instance.new("Frame")
-	panel.Name = "Panel"
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.fromOffset(420, 330)
-	panel.BackgroundColor3 = PANEL_COLOR
-	panel.BackgroundTransparency = 0.1
-	panel.Visible = false
-	panel.Parent = gui
-	corner(panel, 14)
-	local constraint = Instance.new("UISizeConstraint")
-	constraint.MaxSize = Vector2.new(420, 330)
-	constraint.Parent = panel
-
-	text(panel, {
-		Position = UDim2.fromOffset(16, 10),
-		Size = UDim2.new(1, -32, 0, 36),
-		Text = "Kart Upgrades",
-	})
-	local coinsLabel = text(panel, {
-		Position = UDim2.fromOffset(16, 48),
-		Size = UDim2.new(1, -32, 0, 24),
-		TextColor3 = Color3.fromRGB(255, 210, 60),
-	})
-	local status = text(panel, {
+	local openButton = UiKit.button(gui, {
+		Name = "OpenShop",
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 16, 1, -10),
+		Position = UDim2.new(0, 16, 1, -16),
+		Size = UDim2.fromOffset(130, 44),
+		Text = "Garage (B)",
+	})
+
+	local panel = UiKit.panel(gui, "Panel", Vector2.new(480, 440))
+
+	UiKit.text(panel, {
+		Position = UDim2.fromOffset(16, 10),
+		Size = UDim2.new(0.5, -16, 0, 34),
+		Text = "Garage",
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	local coinsLabel = UiKit.text(panel, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -56, 0, 14),
+		Size = UDim2.new(0.4, 0, 0, 26),
+		TextColor3 = UiKit.AccentColor,
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+	local closeButton = UiKit.button(panel, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -10, 0, 10),
+		Size = UDim2.fromOffset(36, 36),
+		Text = "X",
+		BackgroundColor3 = UiKit.BadColor,
+	})
+	local status = UiKit.text(panel, {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 16, 1, -8),
 		Size = UDim2.new(1, -32, 0, 22),
 		Text = "",
 	})
 
-	local refreshers: { () -> () } = {}
+	local tabBar = Instance.new("Frame")
+	tabBar.BackgroundTransparency = 1
+	tabBar.Position = UDim2.fromOffset(16, 52)
+	tabBar.Size = UDim2.new(1, -32, 0, 34)
+	tabBar.Parent = panel
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabLayout.Padding = UDim.new(0, 8)
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabLayout.Parent = tabBar
+
+	local ctx: Context = {
+		setStatus = function(ok: boolean, message: string)
+			status.Text = message
+			status.TextColor3 = if ok then UiKit.GoodColor else UiKit.BadColor
+		end,
+		getCoins = getCoins,
+	}
+
+	local pages: { [string]: { frame: Frame, button: TextButton, refresh: () -> () } } = {}
+	local currentTab = tabs[1].name
+
 	local function refresh()
 		coinsLabel.Text = "Coins: " .. getCoins()
-		for _, fn in refreshers do
-			fn()
+		for name, page in pages do
+			local active = name == currentTab
+			page.frame.Visible = active
+			page.button.BackgroundColor3 = if active then Color3.fromRGB(70, 130, 220) else UiKit.DisabledColor
+			if active then
+				page.refresh()
+			end
 		end
 	end
 
-	local busy = false
-	for index, name in Config.UpgradeOrder do
-		local def = (Config.Upgrades :: any)[name]
-		local row = Instance.new("Frame")
-		row.Name = name
-		row.BackgroundTransparency = 1
-		row.Position = UDim2.fromOffset(16, 82 + (index - 1) * 64)
-		row.Size = UDim2.new(1, -32, 0, 56)
-		row.Parent = panel
+	for index, tab in tabs do
+		local frame = Instance.new("Frame")
+		frame.Name = tab.name
+		frame.BackgroundTransparency = 1
+		frame.Position = UDim2.fromOffset(16, 96)
+		frame.Size = UDim2.new(1, -32, 1, -132)
+		frame.Visible = false
+		frame.Parent = panel
 
-		local title = text(row, {
-			Size = UDim2.fromScale(0.6, 0.55),
-			TextXAlignment = Enum.TextXAlignment.Left,
+		local button = UiKit.button(tabBar, {
+			LayoutOrder = index,
+			Size = UDim2.new(0, 110, 1, 0),
+			Text = tab.name,
 		})
-		local detail = text(row, {
-			Position = UDim2.fromScale(0, 0.55),
-			Size = UDim2.fromScale(0.6, 0.4),
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = Color3.fromRGB(180, 180, 190),
-		})
-		local button = Instance.new("TextButton")
-		button.AnchorPoint = Vector2.new(1, 0.5)
-		button.Position = UDim2.fromScale(1, 0.5)
-		button.Size = UDim2.fromScale(0.36, 0.8)
-		button.Font = FONT
-		button.TextColor3 = Color3.new(1, 1, 1)
-		button.TextScaled = true
-		button.Parent = row
-		corner(button, 8)
-
-		table.insert(refreshers, function()
-			local level = getLevel(name)
-			local max = Upgrades.maxLevel(name)
-			local cost = Upgrades.nextCost(name, level)
-			title.Text = string.format("%s  %d/%d", def.displayName, level, max)
-			detail.Text = string.format("+%d%%", math.floor((Upgrades.multiplier(name, level) - 1) * 100 + 0.5))
-			if cost then
-				button.Text = cost .. " coins"
-				button.BackgroundColor3 = if getCoins() >= cost then BUY_COLOR else DISABLED_COLOR
-			else
-				button.Text = "MAX"
-				button.BackgroundColor3 = DISABLED_COLOR
-			end
-		end)
-
 		button.Activated:Connect(function()
-			if busy then
-				return
-			end
-			busy = true
-			local ok, okResult, message = pcall(function()
-				return buyUpgrade:InvokeServer(name)
-			end)
-			status.Text = if ok and typeof(message) == "string" then message else "Shop unavailable, try again."
-			status.TextColor3 = if ok and okResult == true then BUY_COLOR else Color3.fromRGB(255, 110, 110)
-			busy = false
+			currentTab = tab.name
+			status.Text = ""
 			refresh()
 		end)
+		pages[tab.name] = { frame = frame, button = button, refresh = tab.build(frame, ctx) }
 	end
 
-	local function toggle()
-		panel.Visible = not panel.Visible
+	local function setOpen(open: boolean, tabName: string?)
+		if tabName and pages[tabName] then
+			currentTab = tabName
+		end
+		panel.Visible = open
 		status.Text = ""
 		refresh()
 	end
-	openButton.Activated:Connect(toggle)
+	openFn = function(tabName: string?)
+		setOpen(true, tabName)
+	end
+
+	openButton.Activated:Connect(function()
+		setOpen(not panel.Visible)
+	end)
+	closeButton.Activated:Connect(function()
+		setOpen(false)
+	end)
 	ContextActionService:BindAction("ToggleShop", function(_, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
-			toggle()
+			setOpen(not panel.Visible)
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.B, Enum.KeyCode.ButtonX)
 
-	-- Keep the panel in sync with coins and levels changing from the server.
-	local function watchCoins()
-		local stats = player:WaitForChild("leaderstats")
-		local coins = stats:WaitForChild("Coins") :: IntValue
+	-- Keep prices and the coin count fresh while the window is open.
+	task.spawn(function()
+		local coins = player:WaitForChild("leaderstats"):WaitForChild("Coins") :: IntValue
 		coins.Changed:Connect(refresh)
 		refresh()
-	end
-	task.spawn(watchCoins)
-	for _, name in Config.UpgradeOrder do
-		player:GetAttributeChangedSignal(Upgrades.attributeName(name)):Connect(refresh)
-	end
+	end)
 	refresh()
 end
 

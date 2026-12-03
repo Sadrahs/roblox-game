@@ -9,13 +9,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Leaderstats = require(script.Parent.Leaderstats)
+local Paints = require(ReplicatedStorage.Shared.Paints)
+local Signal = require(ReplicatedStorage.Shared.Signal)
 local Upgrades = require(ReplicatedStorage.Shared.Upgrades)
 
-type Data = {
+export type Data = {
 	version: number,
 	score: number,
 	coins: number,
 	upgrades: { [string]: number },
+	paints: { [string]: boolean }, -- owned paint ids
+	paint: string, -- equipped paint id
 }
 
 type Session = {
@@ -37,7 +41,14 @@ local function defaultData(): Data
 	for _, name in Config.UpgradeOrder do
 		upgrades[name] = 0
 	end
-	return { version = DATA_VERSION, score = 0, coins = 0, upgrades = upgrades }
+	return {
+		version = DATA_VERSION,
+		score = 0,
+		coins = 0,
+		upgrades = upgrades,
+		paints = { [Config.DefaultPaint] = true },
+		paint = Config.DefaultPaint,
+	}
 end
 
 local function sanitize(raw: any): Data
@@ -57,8 +68,29 @@ local function sanitize(raw: any): Data
 				end
 			end
 		end
+		if typeof(raw.paints) == "table" then
+			for id, owned in raw.paints do
+				if typeof(id) == "string" and owned == true and Paints.get(id) then
+					data.paints[id] = true
+				end
+			end
+		end
+		if typeof(raw.paint) == "string" and data.paints[raw.paint] then
+			data.paint = raw.paint
+		end
 	end
 	return data
+end
+
+local function deepCopy<T>(value: T): T
+	if typeof(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for k, v in value :: any do
+		copy[k] = deepCopy(v)
+	end
+	return copy :: any
 end
 
 local function withRetries<T>(label: string, fn: () -> T): (boolean, T?)
@@ -88,6 +120,13 @@ local function publish(player: Player, data: Data)
 	for name, level in data.upgrades do
 		player:SetAttribute(Upgrades.attributeName(name), level) -- read by the shop UI
 	end
+	local owned: { string } = {}
+	for id in data.paints do
+		table.insert(owned, id)
+	end
+	table.sort(owned)
+	player:SetAttribute("PaintsOwned", table.concat(owned, ","))
+	player:SetAttribute("Paint", data.paint)
 end
 
 local function load(player: Player)
@@ -112,26 +151,55 @@ local function load(player: Player)
 	end
 	sessions[player] = session
 	publish(player, session.data)
+	PlayerData.loaded:fire(player, session.data)
 end
 
-local function save(player: Player, session: Session)
+local function save(player: Player, session: Session): boolean
 	local activeStore = store
 	if not activeStore or not session.canSave then
-		return
+		return false
 	end
 	pendingSaves += 1
-	local snapshot: Data = table.clone(session.data)
-	snapshot.upgrades = table.clone(session.data.upgrades)
-	withRetries("save " .. player.UserId, function()
+	local snapshot: Data = deepCopy(session.data)
+	local ok = withRetries("save " .. player.UserId, function()
 		return activeStore:UpdateAsync(keyFor(player), function()
 			return snapshot
 		end)
 	end)
 	pendingSaves -= 1
+	return ok
 end
 
 function PlayerData.isLoaded(player: Player): boolean
 	return sessions[player] ~= nil
+end
+
+-- Fires (player, data) once a player's data has loaded.
+PlayerData.loaded = Signal.new() :: Signal.Signal<Player, Data>
+
+-- The player's live data, or nil if not loaded. Treat it as read-only and
+-- make changes through PlayerData.update so the client gets told.
+function PlayerData.get(player: Player): Data?
+	local session = sessions[player]
+	return if session then session.data else nil
+end
+
+-- Changes a player's data in place, then publishes it to leaderstats and
+-- attributes. Returns false if the player's data isn't loaded.
+function PlayerData.update(player: Player, mutate: (Data) -> ()): boolean
+	local session = sessions[player]
+	if not session then
+		return false
+	end
+	mutate(session.data)
+	publish(player, session.data)
+	return true
+end
+
+-- Saves right away (yields). Returns true only if the save succeeded.
+function PlayerData.saveNow(player: Player): boolean
+	local session = sessions[player]
+	return session ~= nil and save(player, session)
 end
 
 -- Adds stunt points to the player's score and converts them into coins.
@@ -197,7 +265,7 @@ function PlayerData.start()
 
 	Players.PlayerAdded:Connect(load)
 	for _, player in Players:GetPlayers() do
-		task.spawn(load, player)
+		task.defer(load, player) -- after every service has connected to PlayerData.loaded
 	end
 
 	Players.PlayerRemoving:Connect(function(player)
