@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-03 (session 6)
+
+**Done**
+- **Milestone 6: air control.**
+  - Each kart now has a `Torque` constraint (`AirTorque`) in chassis space, which starts at zero.
+  - The new `AirControl` module runs on the server every Heartbeat. While the kart is `Airborne` and someone is driving:
+    - W/S (the seat's `ThrottleFloat`) pitches it. W tips the nose down for a frontflip.
+    - A/D (`SteerFloat`) rolls it. D rolls right.
+    - Gamepad and mobile thumbsticks work the same way.
+  - The input comes from the VehicleSeat, which the server already receives, so there's no new remote to abuse. The server sets the torque size, which scales with the kart's mass.
+  - Torque on an axis stops once the kart is already spinning faster than `MaxRate` in that direction. The torque goes back to zero on landing.
+  - Values are in `Config.AirControl`.
+
+**Next**
+- Milestone 7: upgrade shop (speed, torque, air control) paid with coins.
+
+**Manual Studio steps**
+- Jump the big ramp and hold W or S to flip, and A or D to roll. Check that the server Output and the popup report the trick.
+- If flips feel too slow or too twitchy, tune `Config.AirControl.PitchAccel`, `RollAccel` and `MaxRate`. If W flips backwards instead, change the sign in `AirControl.update`.
+
 ## 2026-12-03 (session 5)
 
 **Done**

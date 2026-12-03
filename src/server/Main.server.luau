@@ -1,6 +1,7 @@
 --!strict
 -- Server entry point: builds the world and starts services.
 
+local AirControl = require(script.Parent.AirControl)
 local BoostPadService = require(script.Parent.BoostPadService)
 local KartService = require(script.Parent.KartService)
 local ParkBuilder = require(script.Parent.ParkBuilder)
@@ -13,4 +14,5 @@ PlayerData.start()
 KartService.start()
 BoostPadService.start(park)
 StuntDetector.start()
+AirControl.start()
 ScoreService.start()

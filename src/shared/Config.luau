@@ -72,6 +72,13 @@ Config.Kart = {
 	SteerServoTorque = 20000,
 }
 
+Config.AirControl = {
+	PitchAccel = 12, -- rad/s^2 from W/S while airborne
+	RollAccel = 12, -- rad/s^2 from A/D while airborne
+	InertiaFactor = 8, -- torque = accel * kart mass * this (rough inertia estimate)
+	MaxRate = 8, -- rad/s; stop adding torque past this spin rate
+}
+
 Config.Stunts = {
 	GroundCheckDistance = 3.2, -- studs below chassis center that count as ground
 	MinAirtime = 0.25, -- seconds off the ground before a jump counts

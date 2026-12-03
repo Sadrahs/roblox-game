@@ -13,6 +13,7 @@ export type Kart = {
 	seat: VehicleSeat,
 	motors: { HingeConstraint },
 	steering: { HingeConstraint },
+	airTorque: Torque,
 }
 
 local KartBuilder = {}
@@ -149,12 +150,21 @@ function KartBuilder.build(cframe: CFrame): Kart
 		hinge.Parent = knuckle
 	end
 
+	-- Air control torque, in chassis space. Zero until AirControl sets it.
+	local airTorque = Instance.new("Torque")
+	airTorque.Name = "AirTorque"
+	airTorque.RelativeTo = Enum.ActuatorRelativeTo.Attachment0
+	airTorque.Torque = Vector3.zero
+	airTorque.Attachment0 = attachment(chassis, "Center", Vector3.zero)
+	airTorque.Parent = chassis
+
 	return {
 		model = model,
 		chassis = chassis,
 		seat = seat,
 		motors = motors,
 		steering = steering,
+		airTorque = airTorque,
 	}
 end
 
