@@ -107,8 +107,17 @@ Config.Data = {
 	PointsPerCoin = 100, -- stunt points needed to earn one coin
 }
 
+-- Upgrade shop. costs[n] is the price of going from level n-1 to level n.
+Config.Upgrades = {
+	Speed = { displayName = "Top Speed", perLevel = 0.08, costs = { 25, 60, 120, 220, 400 } },
+	Torque = { displayName = "Acceleration", perLevel = 0.12, costs = { 25, 60, 120, 220, 400 } },
+	AirControl = { displayName = "Air Control", perLevel = 0.12, costs = { 30, 75, 150, 260, 450 } },
+}
+Config.UpgradeOrder = { "Speed", "Torque", "AirControl" }
+
 Config.Remotes = {
 	KartRequestCooldown = 3, -- seconds between RequestKart calls per player
+	BuyUpgradeCooldown = 0.25, -- seconds between BuyUpgrade calls per player
 }
 
 Config.Input = {

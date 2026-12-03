@@ -1,5 +1,5 @@
 --!strict
--- Loads, holds and saves each player's persistent data (score, coins).
+-- Loads, holds and saves each player's persistent data (score, coins, upgrades).
 -- DataStore calls are wrapped in pcall with retries. If a load fails the
 -- session still works but is never saved, so good data isn't overwritten.
 
@@ -9,11 +9,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Leaderstats = require(script.Parent.Leaderstats)
+local Upgrades = require(ReplicatedStorage.Shared.Upgrades)
 
 type Data = {
 	version: number,
 	score: number,
 	coins: number,
+	upgrades: { [string]: number },
 }
 
 type Session = {
@@ -31,7 +33,11 @@ local pendingSaves = 0
 local store: DataStore? = nil
 
 local function defaultData(): Data
-	return { version = DATA_VERSION, score = 0, coins = 0 }
+	local upgrades: { [string]: number } = {}
+	for _, name in Config.UpgradeOrder do
+		upgrades[name] = 0
+	end
+	return { version = DATA_VERSION, score = 0, coins = 0, upgrades = upgrades }
 end
 
 local function sanitize(raw: any): Data
@@ -42,6 +48,14 @@ local function sanitize(raw: any): Data
 		end
 		if typeof(raw.coins) == "number" and raw.coins >= 0 then
 			data.coins = math.floor(raw.coins)
+		end
+		if typeof(raw.upgrades) == "table" then
+			for name in data.upgrades do
+				local level = raw.upgrades[name]
+				if typeof(level) == "number" then
+					data.upgrades[name] = math.clamp(math.floor(level), 0, Upgrades.maxLevel(name))
+				end
+			end
 		end
 	end
 	return data
@@ -71,6 +85,9 @@ local function publish(player: Player, data: Data)
 	Leaderstats.set(player, "Score", data.score)
 	Leaderstats.set(player, "Coins", data.coins)
 	player:SetAttribute("StuntScore", data.score) -- read by the client HUD
+	for name, level in data.upgrades do
+		player:SetAttribute(Upgrades.attributeName(name), level) -- read by the shop UI
+	end
 end
 
 local function load(player: Player)
@@ -104,6 +121,7 @@ local function save(player: Player, session: Session)
 	end
 	pendingSaves += 1
 	local snapshot: Data = table.clone(session.data)
+	snapshot.upgrades = table.clone(session.data.upgrades)
 	withRetries("save " .. player.UserId, function()
 		return activeStore:UpdateAsync(keyFor(player), function()
 			return snapshot
@@ -138,6 +156,33 @@ end
 function PlayerData.getScore(player: Player): number
 	local session = sessions[player]
 	return if session then session.data.score else 0
+end
+
+function PlayerData.getCoins(player: Player): number
+	local session = sessions[player]
+	return if session then session.data.coins else 0
+end
+
+function PlayerData.getUpgradeLevel(player: Player, name: string): number
+	local session = sessions[player]
+	return if session then session.data.upgrades[name] or 0 else 0
+end
+
+-- Spends coins and raises an upgrade by one level in a single step.
+-- Callers must check the price and level first; this re-checks anyway.
+function PlayerData.buyUpgradeLevel(player: Player, name: string, cost: number): boolean
+	local session = sessions[player]
+	if not session or cost < 0 or session.data.coins < cost then
+		return false
+	end
+	local level = session.data.upgrades[name]
+	if level == nil or level >= Upgrades.maxLevel(name) then
+		return false
+	end
+	session.data.coins -= cost
+	session.data.upgrades[name] = level + 1
+	publish(player, session.data)
+	return true
 end
 
 function PlayerData.start()

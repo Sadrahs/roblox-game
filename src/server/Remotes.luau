@@ -36,4 +36,16 @@ function Remotes.event(name: string): RemoteEvent
 	return remote
 end
 
+function Remotes.func(name: string): RemoteFunction
+	local parent = getFolder()
+	local existing = parent:FindFirstChild(name)
+	if existing and existing:IsA("RemoteFunction") then
+		return existing
+	end
+	local remote = Instance.new("RemoteFunction")
+	remote.Name = name
+	remote.Parent = parent
+	return remote
+end
+
 return Remotes

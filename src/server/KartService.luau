@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local KartBuilder = require(script.Parent.KartBuilder)
 local Remotes = require(script.Parent.Remotes)
+local UpgradeService = require(script.Parent.UpgradeService)
 
 export type Kart = KartBuilder.Kart
 
@@ -116,21 +117,22 @@ function KartService.spawnKart(player: Player): Kart?
 	return kart
 end
 
-local function driveKart(kart: Kart, now: number)
+local function driveKart(player: Player, kart: Kart, now: number)
 	local cfg = Config.Kart
 	local occupied = kart.seat.Occupant ~= nil
 	local throttle = if occupied then math.clamp(kart.seat.ThrottleFloat, -1, 1) else 0
 	local steer = if occupied then math.clamp(kart.seat.SteerFloat, -1, 1) else 0
 
 	-- Forward is -Z; with the axle along +X, forward wheel spin is negative.
-	local speed = cfg.MaxSpeed
-	local torque = if throttle ~= 0 then cfg.MotorTorque else cfg.BrakeTorque
+	local speed = cfg.MaxSpeed * UpgradeService.multiplier(player, "Speed")
+	local motorTorque = cfg.MotorTorque * UpgradeService.multiplier(player, "Torque")
+	local torque = if throttle ~= 0 then motorTorque else cfg.BrakeTorque
 	local until_ = boostUntil[kart.model]
 	if until_ then
 		if now < until_ then
 			throttle = 1 -- a boost always pushes forward at full power
 			speed *= Config.Boost.SpeedMultiplier
-			torque = cfg.MotorTorque * Config.Boost.TorqueMultiplier
+			torque = motorTorque * Config.Boost.TorqueMultiplier
 		else
 			boostUntil[kart.model] = nil
 			kart.model:SetAttribute("Boosting", false)
@@ -202,7 +204,7 @@ function KartService.start()
 			if kart.model.Parent == nil then
 				karts[player] = nil
 			else
-				driveKart(kart, now)
+				driveKart(player, kart, now)
 			end
 		end
 	end)

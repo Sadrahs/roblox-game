@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local KartService = require(script.Parent.KartService)
+local UpgradeService = require(script.Parent.UpgradeService)
 
 type Kart = KartService.Kart
 
@@ -23,7 +24,7 @@ local function capped(torque: number, rate: number): number
 	return torque
 end
 
-local function update(kart: Kart)
+local function update(player: Player, kart: Kart)
 	local cfg = Config.AirControl
 	local airborne = kart.model:GetAttribute("Airborne") == true
 	if not airborne or kart.seat.Occupant == nil then
@@ -33,7 +34,7 @@ local function update(kart: Kart)
 
 	local pitchInput = math.clamp(kart.seat.ThrottleFloat, -1, 1)
 	local rollInput = math.clamp(kart.seat.SteerFloat, -1, 1)
-	local scale = kart.chassis.AssemblyMass * cfg.InertiaFactor
+	local scale = kart.chassis.AssemblyMass * cfg.InertiaFactor * UpgradeService.multiplier(player, "AirControl")
 
 	-- Chassis space: -X rotation = nose down, -Z rotation = roll right.
 	local spin = kart.chassis.CFrame:VectorToObjectSpace(kart.chassis.AssemblyAngularVelocity)
@@ -44,9 +45,9 @@ end
 
 function AirControl.start()
 	RunService.Heartbeat:Connect(function()
-		for _, kart in KartService.getKarts() do
+		for player, kart in KartService.getKarts() do
 			if kart.model.Parent then
-				update(kart)
+				update(player, kart)
 			end
 		end
 	end)

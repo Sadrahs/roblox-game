@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-03 (session 7)
+
+**Done**
+- **Milestone 7: upgrade shop.**
+  - There are three upgrades, each with 5 levels: Top Speed (+8%/level), Acceleration (+12% motor torque/level) and Air Control (+12%/level). Prices are in `Config.Upgrades`, and the shared math is in `shared/Upgrades.luau`.
+  - `PlayerData` saves `upgrades` with the rest of the player data. Saved levels are checked and kept within each upgrade's range when loaded.
+  - `PlayerData.buyUpgradeLevel` takes the coins and raises the level together, so a purchase can't half-happen.
+  - Levels are mirrored to `Upgrade_<Name>` player attributes for the UI.
+  - `UpgradeService` handles the `BuyUpgrade` RemoteFunction. It checks the upgrade name, rejects extra arguments, rate-limits to 0.25 s, and re-checks that data has loaded, the level isn't maxed and the player has enough coins. It returns `(ok, message)`.
+  - `KartService` applies the Speed and Torque multipliers, and `AirControl` applies the Air Control multiplier.
+  - `ShopUi` (client) adds a Shop button in the bottom-left that also opens with B or ButtonX. Each row shows the level, the current bonus and a buy button that's greyed out when you can't afford it. Server messages appear at the bottom.
+
+**Next**
+- Milestone 8: kart paint colors (unlockable, saved per player).
+
+**Manual Studio steps**
+- Earn some coins, open the shop with B, buy an upgrade, and check that the kart gets faster.
+- Rejoin and check the upgrade levels were saved (needs Studio API access).
+- Tune prices and per-level bonuses in `Config.Upgrades`.
+
 ## 2026-12-03 (session 6)
 
 **Done**
