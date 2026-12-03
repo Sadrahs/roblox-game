@@ -1,0 +1,44 @@
+--!strict
+-- All gameplay tuning values live here.
+
+local Config = {}
+
+Config.Park = {
+	FloorSize = Vector3.new(800, 2, 800),
+	FloorColor = Color3.fromRGB(86, 125, 70),
+	SpawnPosition = Vector3.new(0, 0.5, 60),
+	KartSpawnOrigin = Vector3.new(0, 4, 30), -- slot 1; karts face -Z
+	KartSpawnSpacing = 12, -- studs between player slots along X
+	MaxKartSlots = 16,
+	RampSize = Vector3.new(16, 8, 30), -- width, height, length
+	RampPosition = Vector3.new(0, 4, -60),
+	RampColor = Color3.fromRGB(230, 120, 40),
+}
+
+Config.Kart = {
+	ChassisSize = Vector3.new(5, 1, 8),
+	ChassisColor = Color3.fromRGB(200, 40, 40),
+	ChassisDensity = 1.2,
+	WheelRadius = 1.2,
+	WheelWidth = 1,
+	WheelColor = Color3.fromRGB(30, 30, 30),
+	WheelFriction = 1.4,
+	WheelInset = 1.2, -- distance from chassis front/back edge to axle
+	MaxSpeed = 70, -- studs/s at full throttle
+	MotorTorque = 6000,
+	BrakeTorque = 3000, -- applied when throttle is released
+	MaxSteerAngle = 30, -- degrees
+	SteerServoSpeed = 6, -- rad/s
+	SteerServoTorque = 20000,
+}
+
+Config.Remotes = {
+	KartRequestCooldown = 3, -- seconds between RequestKart calls per player
+}
+
+Config.Input = {
+	RespawnKey = Enum.KeyCode.R,
+	RespawnGamepad = Enum.KeyCode.ButtonY,
+}
+
+return Config
