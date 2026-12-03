@@ -70,6 +70,7 @@ function KartBuilder.build(cframe: CFrame): Kart
 	seat.MaxSpeed = 0 -- driving is handled by KartService, not the legacy seat
 	seat.Torque = 0
 	seat.TurnSpeed = 0
+	seat.HeadsUpDisplay = false -- hide Roblox's built-in speed bar; we have our own HUD
 	seat.Massless = true
 	seat.Parent = model
 	weld(chassis, seat)

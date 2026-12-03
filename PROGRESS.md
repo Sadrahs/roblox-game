@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-03 (playtest notes)
+
+**Done**
+- First Studio playtest worked: the kart spawns and drives, and the score and coins update.
+- Hid the VehicleSeat's built-in "Speed" bar (`HeadsUpDisplay = false`).
+
+**Next**
+- Milestone 8: kart paint colors.
+
 ## 2026-12-03 (session 7)
 
 **Done**
