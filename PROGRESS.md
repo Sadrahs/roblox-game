@@ -1,5 +1,23 @@
 # Progress
 
+## 2026-12-03 (session 12)
+
+**Done**
+- **Milestone 12: daily challenges.**
+  - Each UTC day, 3 challenges are picked from a pool of 10 in `Config.Challenges`, the same for every player (day-seeded shuffle). Examples: "Land 3 backflips", "Reach a x3 combo", "Score 3,000 in one Stunt Run", "Land a double flip".
+  - `ChallengeService` updates progress from `ScoreService.scored` and `StuntRunService.finished`. Finishing a challenge pays its coins right away. Progress resets when the day changes.
+  - Saved in `PlayerData.challenges` (`{ day, progress, claimed }`), which is checked when loaded.
+  - Remotes:
+    - `GetChallenges` (RemoteFunction) takes no payload and is limited to once per second.
+    - `ChallengeEvent` (server→client) pushes the state and any completions.
+  - `ChallengesUi` adds a "Daily (C)" button (or DPadUp). It opens a panel with progress bars, rewards and a "New challenges in Xh Ym" countdown, and shows a green toast when a challenge is completed.
+
+**Next**
+- Milestone 13: juice and social (sounds, particles, FOV kick, trick callouts).
+
+**Manual Studio steps**
+- Press C to see today's 3 challenges, then complete one and check the toast and coins.
+
 ## 2026-12-03 (session 11)
 
 **Done**

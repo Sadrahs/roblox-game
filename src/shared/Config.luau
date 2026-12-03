@@ -137,6 +137,24 @@ Config.StuntRun = {
 	StartGamepad = Enum.KeyCode.ButtonL1,
 }
 
+-- Daily challenges: PerDay are picked from Pool each UTC day (same for
+-- everyone). "kind" says what counts; max kinds track the best single value.
+Config.Challenges = {
+	PerDay = 3,
+	Pool = {
+		{ id = "backflips", text = "Land 3 backflips", kind = "backflips", target = 3, reward = 40 },
+		{ id = "frontflips", text = "Land 3 frontflips", kind = "frontflips", target = 3, reward = 40 },
+		{ id = "rolls", text = "Land 3 barrel rolls", kind = "rolls", target = 3, reward = 40 },
+		{ id = "spins", text = "Land 3 360 spins", kind = "spins", target = 3, reward = 40 },
+		{ id = "bigair", text = "Get Big Air 3 times", kind = "bigAir", target = 3, reward = 35 },
+		{ id = "combo", text = "Reach a x3 combo", kind = "maxMultiplier", target = 3, reward = 50 },
+		{ id = "points", text = "Score 5,000 points", kind = "points", target = 5000, reward = 40 },
+		{ id = "landings", text = "Land 15 clean jumps", kind = "cleanLandings", target = 15, reward = 30 },
+		{ id = "run", text = "Score 3,000 in one Stunt Run", kind = "runScore", target = 3000, reward = 60 },
+		{ id = "doubleflip", text = "Land a double flip", kind = "multiFlip", target = 1, reward = 60 },
+	},
+}
+
 -- Global leaderboards (OrderedDataStore), shown on boards in the park.
 -- stat is a numeric field of the player's saved data.
 Config.Leaderboards = {

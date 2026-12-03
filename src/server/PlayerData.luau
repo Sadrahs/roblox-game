@@ -21,6 +21,13 @@ export type Data = {
 	paints: { [string]: boolean }, -- owned paint ids
 	paint: string, -- equipped paint id
 	bestRun: number, -- best Stunt Run score
+	challenges: ChallengeData,
+}
+
+export type ChallengeData = {
+	day: number, -- UTC day number these challenges belong to
+	progress: { [string]: number },
+	claimed: { [string]: boolean },
 }
 
 type Session = {
@@ -50,6 +57,7 @@ local function defaultData(): Data
 		paints = { [Config.DefaultPaint] = true },
 		paint = Config.DefaultPaint,
 		bestRun = 0,
+		challenges = { day = 0, progress = {}, claimed = {} },
 	}
 end
 
@@ -82,6 +90,24 @@ local function sanitize(raw: any): Data
 		end
 		if typeof(raw.bestRun) == "number" and raw.bestRun >= 0 then
 			data.bestRun = math.floor(raw.bestRun)
+		end
+		local rawChallenges = raw.challenges
+		if typeof(rawChallenges) == "table" and typeof(rawChallenges.day) == "number" then
+			data.challenges.day = math.floor(rawChallenges.day)
+			if typeof(rawChallenges.progress) == "table" then
+				for id, value in rawChallenges.progress do
+					if typeof(id) == "string" and typeof(value) == "number" and value >= 0 then
+						data.challenges.progress[id] = value
+					end
+				end
+			end
+			if typeof(rawChallenges.claimed) == "table" then
+				for id, value in rawChallenges.claimed do
+					if typeof(id) == "string" and value == true then
+						data.challenges.claimed[id] = true
+					end
+				end
+			end
 		end
 	end
 	return data
