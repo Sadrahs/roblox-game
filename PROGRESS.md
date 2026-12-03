@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-03 (session 11)
+
+**Done**
+- **Milestone 11: timed Stunt Run mode.**
+  - Press **T** (or L1, or the orange "Stunt Run" button) to start. The server gives you a fresh kart at the spawn, counts down 3 s, then every scored landing for 60 s adds to your run score.
+  - At the end you get bonus coins (1 per 200 run points, plus 25 for a new best). `bestRun` is saved, and a second floating board, **Best Stunt Run**, shows the top runs (at (34, 16, 0)).
+  - The run is cancelled if you die or leave.
+  - Remotes:
+    - `StuntRunRequest` (client→server) takes no payload, has a 5 s cooldown, and is refused if a run is already going or data hasn't loaded.
+    - `StuntRunEvent` (server→client) sends phase updates.
+  - New signals: `ScoreService.scored` (points, multiplier, tricks, raw result) and `ScoreService.crashed`, and `StuntRunService.finished`.
+  - `StuntRunUi` shows the countdown, a timer that turns red in the last 10 s, the run score, and a result screen with "Run again".
+  - Values are in `Config.StuntRun`.
+
+**Next**
+- Milestone 12: daily challenges.
+
+**Manual Studio steps**
+- Press T, do some jumps, and check the timer, run score and result screen. The Best Stunt Run board needs Studio API access.
+
 ## 2026-12-03 (session 10)
 
 **Done**

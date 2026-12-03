@@ -20,6 +20,7 @@ export type Data = {
 	upgrades: { [string]: number },
 	paints: { [string]: boolean }, -- owned paint ids
 	paint: string, -- equipped paint id
+	bestRun: number, -- best Stunt Run score
 }
 
 type Session = {
@@ -48,6 +49,7 @@ local function defaultData(): Data
 		upgrades = upgrades,
 		paints = { [Config.DefaultPaint] = true },
 		paint = Config.DefaultPaint,
+		bestRun = 0,
 	}
 end
 
@@ -77,6 +79,9 @@ local function sanitize(raw: any): Data
 		end
 		if typeof(raw.paint) == "string" and data.paints[raw.paint] then
 			data.paint = raw.paint
+		end
+		if typeof(raw.bestRun) == "number" and raw.bestRun >= 0 then
+			data.bestRun = math.floor(raw.bestRun)
 		end
 	end
 	return data
@@ -127,6 +132,7 @@ local function publish(player: Player, data: Data)
 	table.sort(owned)
 	player:SetAttribute("PaintsOwned", table.concat(owned, ","))
 	player:SetAttribute("Paint", data.paint)
+	player:SetAttribute("BestRun", data.bestRun)
 end
 
 local function load(player: Player)

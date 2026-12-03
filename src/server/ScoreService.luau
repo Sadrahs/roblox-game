@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local PlayerData = require(script.Parent.PlayerData)
 local Remotes = require(script.Parent.Remotes)
+local Signal = require(ReplicatedStorage.Shared.Signal)
 local StuntDetector = require(script.Parent.StuntDetector)
 local TrickScorer = require(script.Parent.TrickScorer)
 
@@ -19,7 +20,20 @@ type Combo = {
 	lastLanding: number, -- os.clock() of the last clean landing
 }
 
+export type ScoredLanding = {
+	points: number, -- after the combo multiplier
+	multiplier: number,
+	tricks: { string },
+	result: StuntDetector.StuntResult,
+}
+
 local ScoreService = {}
+
+-- Fires (player, landing) after a clean landing earns points.
+ScoreService.scored = Signal.new() :: Signal.Signal<Player, ScoredLanding>
+
+-- Fires (player) when a player crashes a landing.
+ScoreService.crashed = Signal.new() :: Signal.Signal<Player>
 
 local combos: { [Player]: Combo } = {}
 local stuntEvent: RemoteEvent
@@ -41,6 +55,7 @@ local function onLanded(result: StuntDetector.StuntResult)
 
 	if not result.clean then
 		combo.chain = 0
+		ScoreService.crashed:fire(player)
 		stuntEvent:FireClient(player, {
 			crashed = true,
 			tricks = {},
@@ -75,6 +90,12 @@ local function onLanded(result: StuntDetector.StuntResult)
 		multiplier = multiplier,
 		total = total,
 		comboWindow = Config.Scoring.ComboWindow,
+	})
+	ScoreService.scored:fire(player, {
+		points = points,
+		multiplier = multiplier,
+		tricks = scored.tricks,
+		result = result,
 	})
 end
 

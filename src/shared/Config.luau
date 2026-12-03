@@ -126,6 +126,17 @@ Config.Upgrades = {
 }
 Config.UpgradeOrder = { "Speed", "Torque", "AirControl" }
 
+-- Stunt Run: a timed run where every trick counts toward one run score.
+Config.StuntRun = {
+	Duration = 60, -- seconds
+	Countdown = 3, -- seconds before the timer starts
+	PointsPerBonusCoin = 200, -- run points per bonus coin at the end
+	NewBestBonus = 25, -- extra coins for beating your best
+	RequestCooldown = 5, -- seconds between start requests
+	StartKey = Enum.KeyCode.T,
+	StartGamepad = Enum.KeyCode.ButtonL1,
+}
+
 -- Global leaderboards (OrderedDataStore), shown on boards in the park.
 -- stat is a numeric field of the player's saved data.
 Config.Leaderboards = {
@@ -135,6 +146,13 @@ Config.Leaderboards = {
 		storeName = "StuntRushTopScore_v1",
 		stat = "score",
 		position = Vector3.new(-34, 16, 0),
+	},
+	{
+		id = "BestRun",
+		title = "Best Stunt Run",
+		storeName = "StuntRushBestRun_v1",
+		stat = "bestRun",
+		position = Vector3.new(34, 16, 0),
 	},
 }
 Config.LeaderboardSettings = {
