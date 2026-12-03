@@ -177,6 +177,9 @@ end
 -- Fires (player, data) once a player's data has loaded.
 PlayerData.loaded = Signal.new() :: Signal.Signal<Player, Data>
 
+-- Fires (player, data) as a player leaves, before their final save.
+PlayerData.leaving = Signal.new() :: Signal.Signal<Player, Data>
+
 -- The player's live data, or nil if not loaded. Treat it as read-only and
 -- make changes through PlayerData.update so the client gets told.
 function PlayerData.get(player: Player): Data?
@@ -272,6 +275,7 @@ function PlayerData.start()
 		local session = sessions[player]
 		sessions[player] = nil
 		if session then
+			PlayerData.leaving:fire(player, session.data)
 			save(player, session)
 		end
 	end)

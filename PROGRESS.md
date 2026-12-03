@@ -1,5 +1,22 @@
 # Progress
 
+## 2026-12-03 (session 10)
+
+**Done**
+- **Milestone 10: global leaderboards.**
+  - `LeaderboardService` builds a floating "Top Stunters" board at (-34, 16, 0), up to the left of the spawn. It's a dark Part with a SurfaceGui showing the top 10.
+  - Each player's lifetime `score` is written to an OrderedDataStore every 90 s (only when it changed) and when they leave. The top 10 list is read every 60 s, and player names are cached.
+  - Every call is wrapped in `pcall`. If DataStores aren't reachable the board says "Leaderboard offline".
+  - Boards are set up in `Config.Leaderboards` (a generic `stat` field per board), so the Best Run board in milestone 11 is just one more entry.
+  - New `PlayerData.leaving` signal hands over a player's final data before it's dropped.
+
+**Next**
+- Milestone 11: timed Stunt Run mode.
+
+**Manual Studio steps**
+- With Studio API access on, score some points and wait about 90 s, or leave the game; your name should then show on the board. Without API access it shows "Leaderboard offline", which is expected.
+- If the board faces the wrong way, change `gui.Face` in `LeaderboardService.buildBoard`.
+
 ## 2026-12-03 (session 9)
 
 **Done**

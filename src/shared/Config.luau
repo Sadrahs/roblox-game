@@ -126,6 +126,24 @@ Config.Upgrades = {
 }
 Config.UpgradeOrder = { "Speed", "Torque", "AirControl" }
 
+-- Global leaderboards (OrderedDataStore), shown on boards in the park.
+-- stat is a numeric field of the player's saved data.
+Config.Leaderboards = {
+	{
+		id = "TopScore",
+		title = "Top Stunters",
+		storeName = "StuntRushTopScore_v1",
+		stat = "score",
+		position = Vector3.new(-34, 16, 0),
+	},
+}
+Config.LeaderboardSettings = {
+	Size = Vector3.new(22, 14, 1),
+	Rows = 10,
+	RefreshInterval = 60, -- seconds between reading the top list
+	WriteInterval = 90, -- seconds between writing changed player stats
+}
+
 -- Kart paints. cost = coins to unlock; the default paint is free.
 Config.Paints = {
 	{ id = "Red", name = "Racing Red", color = Color3.fromRGB(200, 40, 40), cost = 0 },
